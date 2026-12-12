@@ -17,6 +17,7 @@ if str(ROOT_DIR) not in sys.path:
 from main import run_scan  # noqa: E402
 
 SCAN_INTERVAL_SECONDS = 3.0
+ALLOWED_ORIGINS = frozenset({"https://trickme-web.vercel.app"})
 _LATEST_REPORT: dict[str, Any] = {"status": "scanning"}
 _LOCK = threading.Lock()
 
@@ -44,10 +45,14 @@ class LocalIntegrityHandler(BaseHTTPRequestHandler):
     """Serve live device integrity status to the hosted exam web app."""
 
     def _send_cors_headers(self) -> None:
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Vary", "Origin")
+        origin = self.headers.get("Origin")
+        if origin not in ALLOWED_ORIGINS:
+            return
+
+        self.send_header("Access-Control-Allow-Origin", origin)
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        # Allow public HTTPS websites (Vercel/Netlify) to query localhost in Chrome
         self.send_header("Access-Control-Allow-Private-Network", "true")
 
     def do_OPTIONS(self) -> None:

@@ -21,6 +21,9 @@ end users, run `build_exe.bat` on a build machine with Python and the listed
 dependencies installed. The resulting `dist\IntegrityScannerAgent.exe` does
 not require Python on the end-user device. The exam portal example is
 `web\index.html`; host it over HTTPS so browsers can poll the local helper.
+The helper returns browser-readable CORS headers only to
+`https://trickme-web.vercel.app`; existing helper executables must be rebuilt
+and redistributed to apply this restriction.
 
 The GUI and Win32-specific collectors require Windows. Administrator rights
 improve visibility but are not required. The scanner deliberately does not
