@@ -108,6 +108,13 @@ details; publish a clear user-consent and data-retention policy. Existing
 helper executables must be rebuilt and redistributed for this origin restriction
 to apply to them.
 
+## Design and product documentation
+
+- [PRD.md](PRD.md) — product goals, scope, user journeys, and acceptance criteria.
+- [HLD.md](HLD.md) — system components, runtime flows, deployment, and trust boundaries.
+- [LLD.md](LLD.md) — active interfaces, report shape, scoring, collector behavior, and inactive modules.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — implementation notes and detailed limitations.
+
 ## Project layout
 
 - `main.py` — collectors, CLI scan, JSON output, and report scoring.
@@ -116,4 +123,4 @@ to apply to them.
 - `web/index.html` — exam readiness portal.
 - `build_exe.bat` — Windows one-file executable build.
 - `native/` — optional signature helper source and build script.
-- `ARCHITECTURE.md` — implementation notes and detailed limitations.
+- `PRD.md`, `HLD.md`, and `LLD.md` — product and design documentation.
