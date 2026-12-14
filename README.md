@@ -61,14 +61,18 @@ Only run one at a time; both use port `8765`.
 
 ## Portal and Vercel
 
-The portal is a static page in `web/index.html`; Vercel hosts the page, not the
-scanner. To deploy from this GitHub repository:
+The portal is a React and TypeScript app in `web/`; Vercel hosts the built page,
+not the scanner. To deploy from this GitHub repository:
 
 1. Import `Vivek-Koundal/TrickMe` as a Vercel project.
 2. Set **Root Directory** to `web`.
-3. Select the **Other** framework preset, leave build/install commands empty,
-   set **Output Directory** to `.`, and deploy.
+3. Select the **Vite** framework preset, use `npm run build` as the build
+   command and `dist` as the output directory, then deploy. Vercel installs
+   dependencies from `web/package.json`.
 4. Each user must separately start the local helper on their own device.
+
+For local portal development, run `npm install` and `npm run dev` from `web/`.
+Use `npm run build` to create the production site in `web/dist/`.
 
 The page reads `http://127.0.0.1:8765/status`. The local helper returns
 browser-readable CORS headers only to `https://trickme-web.vercel.app`.
@@ -135,7 +139,10 @@ to apply to them.
 - `main.py` — collectors, CLI scan, JSON output, and report scoring.
 - `agent_server.py` — periodic scanner and localhost HTTP endpoint.
 - `collectors/` and `core/` — read-only device and application checks.
-- `web/index.html` — exam readiness portal.
+- `web/src/App.tsx` — exam readiness portal and local report polling.
+- `web/src/components/ui/ascii-aquarium.tsx` — animated aquarium canvas.
+- `web/src/styles.css` — portal and aquarium styling.
+- `web/index.html` — Vite app entry point.
 - `build_exe.bat` — Windows one-file executable build.
 - `native/` — optional signature helper source and build script.
 - `PRD.md`, `HLD.md`, and `LLD.md` — product and design documentation.

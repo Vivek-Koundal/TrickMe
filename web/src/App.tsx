@@ -1,0 +1,329 @@
+import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
+import AsciiAquarium from "./components/ui/ascii-aquarium";
+
+const STATUS_URL = "http://127.0.0.1:8765/status";
+const POLL_INTERVAL_MS = 3000;
+
+const COMMANDS = [
+  {
+    title: "Step 1 · Clone the repository",
+    command: "git clone https://github.com/Vivek-Koundal/TrickMe.git",
+    label: "clone repository command",
+  },
+  {
+    title: "Step 2 · Enter the project folder",
+    command: "cd TrickMe\\IntegrityScanner_v4",
+    label: "enter project folder command",
+  },
+  {
+    title: "Step 3 · Install dependencies",
+    command: "py -3.11 -m pip install -r requirements.txt",
+    label: "install dependencies command",
+  },
+  {
+    title: "Step 4 · Start the local helper",
+    command: "py -3.11 agent_server.py",
+    label: "start local helper command",
+  },
+  {
+    title: "Optional · One-time CLI scan",
+    command: "py -3.11 main.py --cli-scan",
+    label: "one-time CLI scan command",
+  },
+  {
+    title: "Optional · JSON report",
+    command: "py -3.11 main.py --json",
+    label: "JSON scan command",
+  },
+];
+
+type Finding = {
+  severity: number | string;
+  title?: string;
+  detail?: string;
+  recommendation?: string;
+};
+
+type PortalState = {
+  kind: "connecting" | "scanning" | "error" | "good" | "warn" | "bad";
+  message: string;
+  updated: string;
+  risk: number | null;
+  showSetup: boolean;
+  count: string;
+  emptyMessage: string;
+  findings: Finding[];
+};
+
+const initialState: PortalState = {
+  kind: "connecting",
+  message: "Connecting to local helper…",
+  updated: "Waiting for the first device report",
+  risk: null,
+  showSetup: true,
+  count: "Awaiting report",
+  emptyMessage: "The latest device report will appear here.",
+  findings: [],
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isFinding(value: unknown): value is Finding {
+  return isRecord(value) && (typeof value.severity === "number" || typeof value.severity === "string");
+}
+
+async function copyText(text: string): Promise<void> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // Fall back for browsers or pages that deny clipboard access.
+    }
+  }
+
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.appendChild(field);
+  field.select();
+  const copied = document.execCommand("copy");
+  field.remove();
+  if (!copied) throw new Error("Clipboard access was denied.");
+}
+
+function CopyCommand({ command, label }: { command: string; label: string }) {
+  const [feedback, setFeedback] = useState<"Copy" | "Copied" | "Copy failed">("Copy");
+
+  useEffect(() => {
+    if (feedback === "Copy") return;
+    const timer = window.setTimeout(() => setFeedback("Copy"), 1800);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  async function handleCopy() {
+    try {
+      await copyText(command);
+      setFeedback("Copied");
+    } catch {
+      setFeedback("Copy failed");
+    }
+  }
+
+  return (
+    <button
+      className="copy-button"
+      type="button"
+      onClick={handleCopy}
+      aria-label={feedback === "Copied" ? "Command copied" : `Copy ${label}`}
+    >
+      {feedback}
+    </button>
+  );
+}
+
+function FindingCard({ item }: { item: Finding }) {
+  return (
+    <article className="issue">
+      <span className="severity">{item.severity}</span>
+      <h3>{item.title || "Device item"}</h3>
+      <p>
+        <b>What is wrong: </b>
+        {item.detail || "Review this item with your exam support team."}
+      </p>
+      <p>
+        <b>How to fix: </b>
+        {item.recommendation || "Review this item with your exam support team."}
+      </p>
+    </article>
+  );
+}
+
+function App() {
+  const [portal, setPortal] = useState<PortalState>(initialState);
+
+  useEffect(() => {
+    let active = true;
+    let timer = 0;
+
+    async function refreshReport() {
+      try {
+        const response = await fetch(STATUS_URL, { cache: "no-store" });
+        const raw: unknown = await response.json();
+        if (!active) return;
+        if (!isRecord(raw) || typeof raw.status !== "string") {
+          throw new Error("The local helper returned an invalid report.");
+        }
+
+        if (raw.status === "scanning") {
+          setPortal({
+            kind: "scanning",
+            message: "Initial device check running",
+            updated: "Waiting for the first device report",
+            risk: null,
+            showSetup: false,
+            count: "Scanning",
+            emptyMessage: "The helper is checking this device. The report will appear automatically.",
+            findings: [],
+          });
+          return;
+        }
+
+        if (!response.ok || raw.status === "error") {
+          const error = typeof raw.error === "string" ? raw.error : "The local helper could not complete its check.";
+          throw new Error(error);
+        }
+        if (raw.status !== "ok") {
+          throw new Error("The local helper returned an unrecognized status.");
+        }
+
+        const findings = Array.isArray(raw.findings) ? raw.findings.filter(isFinding) : [];
+        const actionable = findings.filter((item) => Number(item.severity) >= 4);
+        const scoreValue = Number(raw.integrity_score) || 0;
+        const risk = Math.max(0, Math.min(100, scoreValue));
+        const kind = risk >= 25 || actionable.some((item) => Number(item.severity) >= 10)
+          ? "bad"
+          : actionable.length
+            ? "warn"
+            : "good";
+        const startedAt = typeof raw.started_at === "string" ? new Date(raw.started_at).toLocaleTimeString() : "";
+
+        setPortal({
+          kind,
+          message: kind === "bad" ? "Action needed" : kind === "warn" ? "Review items below" : "Device check looks good",
+          updated: startedAt ? `Last updated ${startedAt}` : "Report received",
+          risk,
+          showSetup: false,
+          count: `${actionable.length} ${actionable.length === 1 ? "item" : "items"}`,
+          emptyMessage: "No actionable items were reported.",
+          findings: actionable,
+        });
+      } catch (error) {
+        if (!active) return;
+        setPortal({
+          kind: "error",
+          message: "Local helper unavailable",
+          updated: error instanceof Error ? error.message : "Could not read the local device report.",
+          risk: null,
+          showSetup: true,
+          count: "Setup required",
+          emptyMessage: "Start the IntegrityScanner helper and allow this page to connect to your device.",
+          findings: [],
+        });
+      } finally {
+        if (active) timer = window.setTimeout(refreshReport, POLL_INTERVAL_MS);
+      }
+    }
+
+    void refreshReport();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  const scoreStyle = {
+    "--score-angle": `${(portal.risk ?? 0) * 3.6}deg`,
+  } as CSSProperties;
+
+  return (
+    <>
+      <AsciiAquarium
+        className="aquarium-layer"
+        ariaLabel="Aquarium background with four independently swimming tiled fish and flowing shoals"
+        background="#000000"
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 0,
+          width: "100vw",
+          height: "100vh",
+          minHeight: 0,
+        }}
+      />
+      <div className="backdrop" aria-hidden="true" />
+      <main>
+        <header className="topbar">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">&gt;_</span>
+            IntegrityScanner
+          </div>
+          <div className="live-pill"><span className="live-dot" />Local scan service</div>
+        </header>
+
+        <section className="hero">
+          <p className="eyebrow">Exam readiness</p>
+          <h1>Device integrity check</h1>
+          <p className="intro">A clear view of the indicators reported by the local exam helper. Keep the helper running while you take your exam.</p>
+        </section>
+
+        <section
+          id="source-setup"
+          className="card setup-card"
+          aria-labelledby="source-setup-heading"
+          hidden={!portal.showSetup}
+        >
+          <div className="section-heading">
+            <div>
+              <h2 id="source-setup-heading">Run the helper from source</h2>
+              <p>Install Git and Python 3.11 or newer, open PowerShell, then copy each command.</p>
+            </div>
+          </div>
+          <div className="steps">
+            {COMMANDS.map(({ title, command, label }) => (
+              <div className="setup-step" key={title}>
+                <h3>{title}</h3>
+                <div className="command-row">
+                  <code>{command}</code>
+                  <CopyCommand command={command} label={label} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="card scan-card" aria-live="polite">
+          <div className="scan-summary">
+            <div>
+              <div className="status">
+                <span className={`status-dot ${portal.kind === "good" ? "good" : portal.kind === "bad" || portal.kind === "error" ? "bad" : ""}`} />
+                <span>{portal.message}</span>
+              </div>
+              <p className="updated">{portal.updated}</p>
+            </div>
+            <div
+              className="score-ring"
+              role="img"
+              aria-label={portal.risk === null ? "Risk score: not available" : `Risk score: ${portal.risk} out of 100`}
+              style={scoreStyle}
+            >
+              <div className="score-inner">
+                <strong>{portal.risk ?? "—"}</strong>
+                <span>risk / 100</span>
+              </div>
+            </div>
+          </div>
+          <div className="review-area">
+            <div className="review-header">
+              <h2>Items to review</h2>
+              <span className="review-count">{portal.count}</span>
+            </div>
+            <div id="issues">
+              {portal.findings.length
+                ? portal.findings.map((item, index) => <FindingCard item={item} key={`${item.title ?? "finding"}-${index}`} />)
+                : <p className={`empty ${portal.kind === "error" ? "error" : ""}`}>{portal.emptyMessage}</p>}
+            </div>
+            <p className="footnote">Findings are indicators for review, not proof of misconduct. Only actionable items are listed here.</p>
+          </div>
+        </section>
+      </main>
+    </>
+  );
+}
+
+export default App;
