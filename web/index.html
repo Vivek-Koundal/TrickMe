@@ -38,11 +38,46 @@
     .empty { color: #aab9cf; padding: 12px 0; }
     .error { color: #ff9a9f; }
     .footnote { margin-top: 20px; font-size: .86rem; }
+    .setup-card { margin-top: 24px; }
+    .setup-card h2 { margin: 0 0 6px; }
+    .setup-intro { margin: 0 0 18px; color: #aab9cf; line-height: 1.6; }
+    .setup-step { margin-top: 14px; }
+    .setup-step h3 { margin: 0 0 8px; font-size: .95rem; }
+    .command-row { display: flex; align-items: stretch; gap: 8px; }
+    .command-row code {
+      display: block;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      padding: 12px 14px;
+      border: 1px solid #34445e;
+      border-radius: 10px;
+      background: #0d1626;
+      color: #dbe8fb;
+      font: .86rem/1.5 Consolas, "Courier New", monospace;
+      white-space: nowrap;
+    }
+    .copy-button {
+      min-width: 72px;
+      border: 1px solid #54709a;
+      border-radius: 10px;
+      background: #243956;
+      color: #f1f5fb;
+      font: inherit;
+      font-size: .86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-button:hover { background: #2d4668; }
+    .copy-button:focus-visible { outline: 3px solid #79a8df; outline-offset: 2px; }
+    .optional-command { margin-top: 14px; }
     @media (max-width: 520px) {
       body { padding: 26px 14px; }
       .card { padding: 18px; }
       .summary { align-items: flex-start; flex-direction: column; }
       .score { text-align: left; }
+      .command-row { flex-direction: column; }
+      .copy-button { min-height: 44px; }
     }
   </style>
 </head>
@@ -51,6 +86,59 @@
     <p class="eyebrow">Exam readiness</p>
     <h1>Device integrity check</h1>
     <p class="intro">This page checks the status reported by the local exam helper. Keep the helper open while taking your exam.</p>
+
+    <section class="card setup-card" aria-labelledby="source-setup-heading">
+      <h2 id="source-setup-heading">Run the helper from source</h2>
+      <p class="setup-intro">Install Git and Python 3.11 or newer, open PowerShell, and follow these steps.</p>
+
+      <div class="setup-step">
+        <h3>Step 1: Clone the repository</h3>
+        <div class="command-row">
+          <code>git clone https://github.com/Vivek-Koundal/TrickMe.git</code>
+          <button class="copy-button" type="button" data-copy="git clone https://github.com/Vivek-Koundal/TrickMe.git" aria-label="Copy clone repository command">Copy</button>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <h3>Step 2: Enter the project folder</h3>
+        <div class="command-row">
+          <code>cd TrickMe\IntegrityScanner_v4</code>
+          <button class="copy-button" type="button" data-copy="cd TrickMe\IntegrityScanner_v4" aria-label="Copy enter project folder command">Copy</button>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <h3>Step 3: Install the dependencies</h3>
+        <div class="command-row">
+          <code>py -3.11 -m pip install -r requirements.txt</code>
+          <button class="copy-button" type="button" data-copy="py -3.11 -m pip install -r requirements.txt" aria-label="Copy install dependencies command">Copy</button>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <h3>Step 4: Start the local helper</h3>
+        <div class="command-row">
+          <code>py -3.11 agent_server.py</code>
+          <button class="copy-button" type="button" data-copy="py -3.11 agent_server.py" aria-label="Copy start local helper command">Copy</button>
+        </div>
+      </div>
+
+      <div class="optional-command">
+        <h3>Run a one-time CLI scan</h3>
+        <div class="command-row">
+          <code>py -3.11 main.py --cli-scan</code>
+          <button class="copy-button" type="button" data-copy="py -3.11 main.py --cli-scan" aria-label="Copy one-time CLI scan command">Copy</button>
+        </div>
+      </div>
+
+      <div class="optional-command">
+        <h3>Run a JSON scan</h3>
+        <div class="command-row">
+          <code>py -3.11 main.py --json</code>
+          <button class="copy-button" type="button" data-copy="py -3.11 main.py --json" aria-label="Copy JSON scan command">Copy</button>
+        </div>
+      </div>
+    </section>
 
     <section class="card" aria-live="polite">
       <div class="summary">
@@ -75,6 +163,34 @@
     const updated = document.getElementById("updated");
     const score = document.getElementById("score");
     const issues = document.getElementById("issues");
+
+    async function copyCommand(button) {
+      const command = button.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(command);
+      } catch (error) {
+        const input = document.createElement("textarea");
+        input.value = command;
+        input.setAttribute("readonly", "");
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+      }
+      const originalText = button.textContent;
+      button.textContent = "Copied";
+      button.setAttribute("aria-label", "Command copied");
+      window.setTimeout(() => {
+        button.textContent = originalText;
+        button.setAttribute("aria-label", `Copy ${command}`);
+      }, 1800);
+    }
+
+    document.querySelectorAll("[data-copy]").forEach(button => {
+      button.addEventListener("click", () => copyCommand(button));
+    });
 
     function setConnectionState(kind, message) {
       statusDot.className = `dot ${kind}`;
