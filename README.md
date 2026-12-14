@@ -23,9 +23,11 @@ or distribute a properly signed build. Do not bypass device security policy.
 ## Background apps and optional Chrome AI-site monitor
 
 The local scanner keeps an informational inventory of accessible process names
-outside the Windows directory. This inventory does not affect the risk score
-and is not included in hosted portal responses. Some process names may be
-unavailable because Windows restricts access.
+outside the Windows directory. Both the local and hosted portals display
+friendly names for recognized apps, including WhatsApp and Microsoft Teams;
+unknown apps use their executable name. This inventory does not affect the risk
+score. Windows system-directory apps and protected processes may be omitted,
+and the portal indicates when some process names could not be read.
 
 To show recognized AI-service hostnames from open Chrome tabs:
 
@@ -123,11 +125,13 @@ browser-readable CORS headers to `https://trickme-web.vercel.app` and the
 standard local Vite/preview origins on ports `5173` and `4173`. Opening
 `web/index.html` directly as a `file://` page is not allowed by this origin
 restriction. The browser also must permit the local connection.
-Browser requests to `/status` and `/health` receive only the scan status,
-score, actionable finding summaries, and matched AI provider names plus monitor
-status. Device context, process inventory, browser hostnames, warnings, and raw
-evidence are omitted from browser responses. Direct local requests to the
-helper endpoints return the full report on the user's device.
+Browser requests to `/status` and `/health` receive the scan status, score,
+actionable finding summaries, friendly running-app names, and matched AI
+provider names plus monitor status. The app list is informational and does not
+affect the score. Device context, PIDs, executable paths, browser hostnames,
+warnings, and raw network evidence are omitted from browser responses. Direct
+local requests to the helper endpoints return the full report on the user's
+device.
 
 ## Build the executable
 

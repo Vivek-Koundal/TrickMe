@@ -93,6 +93,8 @@ type PortalState = {
   count: string;
   emptyMessage: string;
   findings: Finding[];
+  runningApps: string[];
+  runningAppsIncomplete: boolean;
 };
 
 const initialState: PortalState = {
@@ -104,6 +106,8 @@ const initialState: PortalState = {
   count: "Awaiting report",
   emptyMessage: "The latest device report will appear here.",
   findings: [],
+  runningApps: [],
+  runningAppsIncomplete: false,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -221,6 +225,8 @@ function App() {
             count: "Scanning",
             emptyMessage: "The helper is checking this device. The report will appear automatically.",
             findings: [],
+            runningApps: [],
+            runningAppsIncomplete: false,
           });
           return;
         }
@@ -243,6 +249,9 @@ function App() {
             ? "warn"
             : "good";
         const startedAt = typeof raw.started_at === "string" ? new Date(raw.started_at).toLocaleTimeString() : "";
+        const runningApps = Array.isArray(raw.running_apps)
+          ? raw.running_apps.filter((name): name is string => typeof name === "string")
+          : [];
 
         setPortal({
           kind,
@@ -253,6 +262,8 @@ function App() {
           count: `${actionable.length} ${actionable.length === 1 ? "item" : "items"}`,
           emptyMessage: "No actionable items were reported.",
           findings: actionable,
+          runningApps,
+          runningAppsIncomplete: raw.running_apps_incomplete === true,
         });
       } catch (error) {
         if (!active) return;
@@ -266,6 +277,8 @@ function App() {
           count: "Setup required",
           emptyMessage: "Start the local helper. If your browser shows a local-network access prompt, allow it.",
           findings: [],
+          runningApps: [],
+          runningAppsIncomplete: false,
         });
       } finally {
         if (active) timer = window.setTimeout(refreshReport, POLL_INTERVAL_MS);
@@ -418,6 +431,37 @@ function App() {
             </div>
             <p className="footnote">Findings are indicators for review, not proof of misconduct. Only actionable items are listed here.</p>
           </div>
+        </section>
+
+        <section
+          className="card running-apps-card"
+          aria-labelledby="running-apps-heading"
+          hidden={!showScan}
+        >
+          <div className="running-apps-header">
+            <div>
+              <h2 id="running-apps-heading">Running apps</h2>
+              <p>Informational only; this list does not affect the risk score.</p>
+            </div>
+            <span className="review-count">
+              {portal.runningApps.length} {portal.runningApps.length === 1 ? "app" : "apps"}
+            </span>
+          </div>
+          {portal.runningApps.length ? (
+            <ul className="running-apps-list">
+              {portal.runningApps.map((name) => <li key={name}>{name}</li>)}
+            </ul>
+          ) : (
+            <p className="running-apps-empty">
+              {portal.kind === "scanning"
+                ? "Collecting the app list…"
+                : "No accessible user apps were reported in the latest scan."}
+            </p>
+          )}
+          <p className="running-apps-note">
+            {portal.runningAppsIncomplete && "Some process names could not be read. "}
+            Windows system-directory and protected processes may be omitted.
+          </p>
         </section>
 
         <section

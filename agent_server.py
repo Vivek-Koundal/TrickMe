@@ -17,6 +17,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from main import run_scan  # noqa: E402
+from collectors.process_identity import display_running_app_name  # noqa: E402
 
 SCAN_INTERVAL_SECONDS = 3.0
 ALLOWED_ORIGINS = frozenset(
@@ -55,6 +56,66 @@ _BROWSER_ACTIVITY: dict[str, Any] = {
     "received_monotonic": None,
 }
 _LOCK = threading.Lock()
+
+
+def _safe_app_label(value: Any) -> str | None:
+    if (
+        not isinstance(value, str)
+        or not value.strip()
+        or len(value) > 100
+        or any(ord(char) < 32 for char in value)
+        or "/" in value
+        or "\\" in value
+    ):
+        return None
+    return value.strip()
+
+
+def _portal_running_apps(
+    report: dict[str, Any], raw_findings: Any
+) -> tuple[list[str], bool]:
+    """Expose friendly app labels only, never process or network telemetry."""
+    context = report.get("device_context")
+    process_names = (
+        context.get("background_processes")
+        if isinstance(context, dict)
+        else None
+    )
+    if not isinstance(process_names, list):
+        process_names = []
+
+    associated_app_names: dict[str, str] = {}
+    if isinstance(raw_findings, list):
+        for finding in raw_findings:
+            if not isinstance(finding, dict):
+                continue
+            if finding.get("category") != "network":
+                continue
+            evidence = finding.get("evidence")
+            if not isinstance(evidence, dict):
+                continue
+            process_name = _safe_app_label(evidence.get("process_name"))
+            app_name = _safe_app_label(evidence.get("app_name"))
+            if process_name and app_name:
+                if app_name.endswith(" (Node.js)"):
+                    app_name = app_name.removesuffix(" (Node.js)")
+                associated_app_names[process_name.casefold()] = app_name
+
+    app_names: set[str] = set()
+    for process_name in process_names:
+        safe_process_name = _safe_app_label(process_name)
+        if not safe_process_name:
+            continue
+        app_name = associated_app_names.get(safe_process_name.casefold())
+        display_name = app_name or display_running_app_name(safe_process_name)
+        safe_display_name = _safe_app_label(display_name)
+        if safe_display_name:
+            app_names.add(safe_display_name)
+
+    return (
+        sorted(app_names, key=str.casefold),
+        report.get("background_process_inventory_incomplete") is True,
+    )
 
 
 def _portal_ai_activity(activity: dict[str, Any]) -> dict[str, Any]:
@@ -104,6 +165,7 @@ def _portal_report(
     findings: list[dict[str, Any]] = []
     seen_network_processes: set[str] = set()
     raw_findings = report.get("findings", [])
+    running_apps, running_apps_incomplete = _portal_running_apps(report, raw_findings)
     if isinstance(raw_findings, list):
         for finding in raw_findings:
             if not isinstance(finding, dict):
@@ -175,6 +237,8 @@ def _portal_report(
         "status": "ok",
         "integrity_score": score,
         "findings": findings,
+        "running_apps": running_apps,
+        "running_apps_incomplete": running_apps_incomplete,
         "ai_activity": ai_activity,
     }
     started_at = report.get("started_at")

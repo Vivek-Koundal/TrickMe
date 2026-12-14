@@ -24,7 +24,16 @@ class AgentCorsTests(unittest.TestCase):
                 "status": "ok",
                 "started_at": "2026-01-01T12:00:00+00:00",
                 "integrity_score": 8,
-                "device_context": {"background_processes": ["private-app.exe"]},
+                "device_context": {
+                    "background_processes": [
+                        "Code.exe",
+                        "WhatsApp.Root.exe",
+                        "ms-teams.exe",
+                        "node.exe",
+                        "private-app.exe",
+                        r"C:\Users\Person\private-app.exe",
+                    ]
+                },
                 "background_process_inventory_incomplete": True,
                 "warnings": ["private scanner warning"],
                 "findings": [
@@ -126,6 +135,13 @@ class AgentCorsTests(unittest.TestCase):
                         "recommendation": "Close this app if you do not recognize it.",
                     },
                 ],
+                "running_apps": [
+                    "Microsoft Teams",
+                    "private-app.exe",
+                    "Visual Studio Code",
+                    "WhatsApp",
+                ],
+                "running_apps_incomplete": True,
                 "ai_activity": {
                     "monitor_active": True,
                     "providers": ["Gemini"],
@@ -136,6 +152,9 @@ class AgentCorsTests(unittest.TestCase):
         self.assertNotIn("127.0.0.1:5173", json.dumps(report))
         self.assertNotIn("::1:5173", json.dumps(report))
         self.assertNotIn("54155", json.dumps(report))
+        self.assertNotIn(r"C:\Users\Person", json.dumps(report))
+        self.assertNotIn('"pid"', json.dumps(report))
+        self.assertNotIn("device_context", report)
         self.assertEqual(
             sum(
                 finding["title"].startswith("Active network connection:")
@@ -149,7 +168,15 @@ class AgentCorsTests(unittest.TestCase):
             report = json.loads(response.read())
 
         self.assertEqual(
-            report["device_context"]["background_processes"], ["private-app.exe"]
+            report["device_context"]["background_processes"],
+            [
+                "Code.exe",
+                "WhatsApp.Root.exe",
+                "ms-teams.exe",
+                "node.exe",
+                "private-app.exe",
+                r"C:\Users\Person\private-app.exe",
+            ],
         )
         self.assertEqual(
             report["browser_activity"]["sites"],
