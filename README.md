@@ -1,4 +1,4 @@
-Live link : trickme-web.vercel.app
+**Live Demo:** [trickme-web.vercel.app](https://trickme-web.vercel.app)
 # IntegrityScanner
 
 IntegrityScanner is a Windows-focused, read-only device integrity checker with
