@@ -39,6 +39,7 @@
     .error { color: #ff9a9f; }
     .footnote { margin-top: 20px; font-size: .86rem; }
     .setup-card { margin-top: 24px; }
+    .setup-card[hidden] { display: none; }
     .setup-card h2 { margin: 0 0 6px; }
     .setup-intro { margin: 0 0 18px; color: #aab9cf; line-height: 1.6; }
     .setup-step { margin-top: 14px; }
@@ -87,7 +88,7 @@
     <h1>Device integrity check</h1>
     <p class="intro">This page checks the status reported by the local exam helper. Keep the helper open while taking your exam.</p>
 
-    <section class="card setup-card" aria-labelledby="source-setup-heading">
+    <section id="source-setup" class="card setup-card" aria-labelledby="source-setup-heading">
       <h2 id="source-setup-heading">Run the helper from source</h2>
       <p class="setup-intro">Install Git and Python 3.11 or newer, open PowerShell, and follow these steps.</p>
 
@@ -163,6 +164,11 @@
     const updated = document.getElementById("updated");
     const score = document.getElementById("score");
     const issues = document.getElementById("issues");
+    const sourceSetup = document.getElementById("source-setup");
+
+    function setSourceSetupVisible(isVisible) {
+      sourceSetup.hidden = !isVisible;
+    }
 
     async function copyCommand(button) {
       const command = button.dataset.copy;
@@ -220,6 +226,7 @@
       try {
         const response = await fetch(STATUS_URL, { cache: "no-store" });
         const report = await response.json();
+        setSourceSetupVisible(false);
         if (report.status === "scanning") {
           score.textContent = "—";
           setConnectionState("warn", "Initial device check running");
@@ -261,6 +268,7 @@
         }
         updated.textContent = `Last updated ${new Date(report.started_at).toLocaleTimeString()}`;
       } catch (error) {
+        setSourceSetupVisible(true);
         score.textContent = "—";
         setConnectionState("bad", "Local helper unavailable");
         updated.textContent = error instanceof Error ? error.message : "Could not read the local device report.";
