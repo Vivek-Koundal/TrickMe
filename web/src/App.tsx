@@ -38,6 +38,40 @@ const COMMANDS = [
   },
 ];
 
+const CHROME_EXTENSION_STEPS = [
+  {
+    title: "Step 1 · Open Chrome extensions",
+    description: <>In Chrome, open <code>chrome://extensions</code>.</>,
+  },
+  {
+    title: "Step 2 · Enable Developer mode",
+    description: "Turn on Developer mode in the top-right corner.",
+  },
+  {
+    title: "Step 3 · Load the extension folder",
+    description: <>Choose <b>Load unpacked</b>, select this repository&apos;s <code>IntegrityScanner_v4\chrome_extension</code> folder, then confirm with <b>Select Folder</b>.</>,
+  },
+  {
+    title: "Step 4 · Review permissions",
+    description: <>Review Chrome&apos;s access notice. If no prompt appears, open the extension&apos;s <b>Details</b> page and check <b>Permissions</b> and <b>Site access</b>. Keep the extension enabled.</>,
+  },
+];
+
+const CHROME_EXTENSION_PERMISSIONS = [
+  {
+    name: "Tabs",
+    description: "Reads open tab URLs locally to match AI-service hostnames. Chrome may describe this as “Read your browsing history”. Tab titles, page contents, and URL paths are not sent.",
+  },
+  {
+    name: "Storage and alarms",
+    description: "Stores your optional custom-domain list and schedules a small periodic status check.",
+  },
+  {
+    name: "Local helper access",
+    description: "Connects only to http://127.0.0.1:8765 and sends recognized provider names and matching hostnames to the helper on this device.",
+  },
+];
+
 type Finding = {
   severity: number | string;
   title?: string;
@@ -248,6 +282,10 @@ function App() {
   const scoreStyle = {
     "--score-angle": `${(portal.risk ?? 0) * 3.6}deg`,
   } as CSSProperties;
+  const helperConnected = !portal.showSetup;
+  const showExtensionSetup = helperConnected && !aiActivity.monitorActive;
+  const showScan = helperConnected && aiActivity.monitorActive;
+  const showAiActivity = showScan && aiActivity.providers.length > 0;
 
   return (
     <>
@@ -305,7 +343,43 @@ function App() {
           </div>
         </section>
 
-        <section className="card scan-card" aria-live="polite">
+        <section
+          id="chrome-extension-setup"
+          className="card setup-card extension-setup-card"
+          aria-labelledby="chrome-extension-setup-heading"
+          hidden={!showExtensionSetup}
+        >
+          <div className="section-heading">
+            <div>
+              <h2 id="chrome-extension-setup-heading">Connect the Chrome extension</h2>
+              <p>Once its monitor connects, these steps disappear and the scan stays visible.</p>
+            </div>
+          </div>
+          <ol className="extension-steps">
+            {CHROME_EXTENSION_STEPS.map(({ title, description }) => (
+              <li className="extension-step" key={title}>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ol>
+          <section className="permissions-panel" aria-labelledby="permissions-heading">
+            <h3 id="permissions-heading">Permissions this extension requests</h3>
+            <ul>
+              {CHROME_EXTENSION_PERMISSIONS.map(({ name, description }) => (
+                <li key={name}>
+                  <strong>{name}</strong>
+                  <span>{description}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="permissions-privacy">
+              Matched activity remains on this device. The extension does not send it to Vercel.
+            </p>
+          </section>
+        </section>
+
+        <section className="card scan-card" aria-live="polite" hidden={!showScan}>
           <div className="scan-summary">
             <div>
               <div className="status">
@@ -346,7 +420,12 @@ function App() {
           </div>
         </section>
 
-        <section className="card ai-activity-card" aria-labelledby="ai-activity-heading" aria-live="polite">
+        <section
+          className="card ai-activity-card"
+          aria-labelledby="ai-activity-heading"
+          aria-live="polite"
+          hidden={!showAiActivity}
+        >
           <div className="ai-activity-header">
             <div>
               <h2 id="ai-activity-heading">AI activity in Chrome</h2>
@@ -356,17 +435,9 @@ function App() {
               {aiActivity.monitorActive ? "Monitor active" : "Monitor not connected"}
             </span>
           </div>
-          {aiActivity.providers.length ? (
-            <p className="ai-detected">
-              Detected: {aiActivity.providers.join(", ")}
-            </p>
-          ) : (
-            <p className="ai-empty">
-              {aiActivity.monitorActive
-                ? "No recognized AI assistants detected in open tabs."
-                : "Enable the optional Chrome extension to report recognized AI assistants."}
-            </p>
-          )}
+          <p className="ai-detected">
+            Detected: {aiActivity.providers.join(", ")}
+          </p>
         </section>
       </main>
     </>

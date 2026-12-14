@@ -149,6 +149,81 @@
       padding: 26px;
     }
     .setup-card[hidden] { display: none; }
+    .extension-steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+      padding-left: 24px;
+    }
+    .extension-step {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid rgba(141, 166, 201, 0.12);
+      border-radius: 14px;
+      background: rgba(28, 43, 67, 0.14);
+    }
+    .extension-step::marker {
+      color: var(--cyan);
+      font-weight: 800;
+    }
+    .extension-step h3 {
+      margin: 0 0 8px;
+      color: #dbe8fb;
+      font-size: .82rem;
+    }
+    .extension-step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .84rem;
+      line-height: 1.55;
+    }
+    .extension-step code {
+      overflow-wrap: anywhere;
+      color: var(--cyan);
+      font: .78rem/1.45 Consolas, "Courier New", monospace;
+    }
+    .permissions-panel {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid rgba(114, 183, 216, 0.22);
+      border-radius: 14px;
+      background: rgba(13, 22, 38, 0.34);
+    }
+    .permissions-panel h3 {
+      margin: 0;
+      font-size: .9rem;
+    }
+    .permissions-panel ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .permissions-panel li {
+      display: grid;
+      align-content: start;
+      gap: 5px;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1.5;
+    }
+    .permissions-panel li strong {
+      color: var(--text);
+      font-size: .82rem;
+    }
+    .permissions-privacy {
+      margin: 12px 0 0;
+      color: var(--good);
+      font-size: .8rem;
+      line-height: 1.5;
+    }
     .section-heading {
       display: flex;
       align-items: flex-end;
@@ -230,6 +305,8 @@
       margin-top: 24px;
       overflow: hidden;
     }
+    .scan-card[hidden],
+    .ai-activity-card[hidden] { display: none; }
     .scan-summary {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -424,7 +501,7 @@
       .topbar { margin-bottom: 20px; }
       .live-pill { display: none; }
       h1 { font-size: clamp(2.45rem, 14vw, 4rem); }
-      .steps, #issues { grid-template-columns: 1fr; }
+      .steps, .extension-steps, .permissions-panel ul, #issues { grid-template-columns: 1fr; }
       .scan-summary { grid-template-columns: 1fr; min-height: 0; }
       .score-ring { width: 112px; height: 112px; }
       .score-inner { width: 98px; height: 98px; }

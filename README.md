@@ -37,6 +37,11 @@ To show recognized AI-service hostnames from open Chrome tabs:
    add any AI-service domains not in the built-in list. Enter one hostname per
    line; subdomains are matched automatically.
 
+The portal guides setup in stages: it first shows the helper instructions,
+then the Chrome extension instructions after the helper connects. Once the
+extension monitor is active, it shows the local scan. The AI activity card
+appears only while a recognized AI provider is detected in an open tab.
+
 The extension checks open tab URLs locally to extract hostnames. It sends only
 matching provider labels and hostnames to the helper at
 `http://127.0.0.1:8765`; it does not send tab titles, URL paths, or page
@@ -44,6 +49,12 @@ contents. The helper keeps the latest observation in memory and expires it
 when the extension stops reporting. The local portal and Vercel page display
 matched provider names, such as Gemini, as informational activity. Browser
 responses do not include domains, page titles, URL paths, or page contents.
+The extension requests Chrome's `tabs`, `storage`, and `alarms` permissions,
+plus access to `http://127.0.0.1:8765/*`. Chrome may describe `tabs` as
+"Read your browsing history"; the extension uses open tab URLs locally to
+match hostnames, and does not send titles, paths, or page contents. `storage`
+keeps custom domains on-device; `alarms` schedules its heartbeat. The network
+permission is limited to the local helper.
 To keep network findings actionable, they may include the process executable
 or a recognized app name (for example, Visual Studio Code for a Node.js process
 launched by VS Code), but not its PID, executable path, IP addresses, or ports.
