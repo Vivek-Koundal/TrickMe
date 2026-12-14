@@ -31,10 +31,21 @@ class AgentCorsTests(unittest.TestCase):
                         "ms-teams.exe",
                         "node.exe",
                         "private-app.exe",
+                        "UltraViewer_Service.exe",
+                        "XboxService.exe",
+                        "XboxPcAppFT.exe",
                         r"C:\Users\Person\private-app.exe",
-                    ]
+                    ],
+                    "running_apps": [
+                        "Visual Studio Code",
+                        "WhatsApp",
+                        "Microsoft Teams",
+                        "private-app.exe",
+                        r"C:\Users\Person\private-app.exe",
+                    ],
                 },
                 "background_process_inventory_incomplete": True,
+                "running_app_inventory_incomplete": True,
                 "warnings": ["private scanner warning"],
                 "findings": [
                     {
@@ -174,6 +185,19 @@ class AgentCorsTests(unittest.TestCase):
                 "WhatsApp.Root.exe",
                 "ms-teams.exe",
                 "node.exe",
+                "private-app.exe",
+                "UltraViewer_Service.exe",
+                "XboxService.exe",
+                "XboxPcAppFT.exe",
+                r"C:\Users\Person\private-app.exe",
+            ],
+        )
+        self.assertEqual(
+            report["device_context"]["running_apps"],
+            [
+                "Visual Studio Code",
+                "WhatsApp",
+                "Microsoft Teams",
                 "private-app.exe",
                 r"C:\Users\Person\private-app.exe",
             ],

@@ -25,6 +25,7 @@ from collectors.window_process_auditor import (  # noqa: E402
     audit_process_modules,
     audit_windows,
     collect_user_process_names,
+    collect_visible_app_names,
 )
 
 
@@ -79,6 +80,7 @@ def run_scan() -> dict[str, Any]:
     warnings.extend(mic_warnings)
 
     process_names, process_inventory_incomplete = collect_user_process_names()
+    app_names, app_inventory_incomplete = collect_visible_app_names()
     if process_inventory_incomplete:
         warnings.append(
             "The process-name inventory is incomplete; some process paths were unavailable."
@@ -90,12 +92,14 @@ def run_scan() -> dict[str, Any]:
     score = min(100, sum(int(f.get("severity", 0)) for f in actionable))
     device_context = dict(environment.facts)
     device_context["background_processes"] = process_names
+    device_context["running_apps"] = app_names
 
     return {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "integrity_score": score,
         "device_context": device_context,
         "background_process_inventory_incomplete": process_inventory_incomplete,
+        "running_app_inventory_incomplete": app_inventory_incomplete,
         "warnings": warnings,
         "findings": findings,
     }

@@ -22,12 +22,13 @@ or distribute a properly signed build. Do not bypass device security policy.
 
 ## Background apps and optional Chrome AI-site monitor
 
-The local scanner keeps an informational inventory of accessible process names
-outside the Windows directory. Both the local and hosted portals display
-friendly names for recognized apps, including WhatsApp and Microsoft Teams;
-unknown apps use their executable name. This inventory does not affect the risk
-score. Windows system-directory apps and protected processes may be omitted,
-and the portal indicates when some process names could not be read.
+The scanner keeps a separate informational inventory of accessible process
+names for its local report. The local and hosted portals show apps with visible
+top-level windows, using friendly names for recognized apps such as WhatsApp
+and Microsoft Teams. Background services without an app window (for example,
+update or gaming services) are not shown. This list does not affect the risk
+score; Windows system-directory apps and windows the scanner cannot inspect may
+be omitted.
 
 To show recognized AI-service hostnames from open Chrome tabs:
 
@@ -126,8 +127,9 @@ standard local Vite/preview origins on ports `5173` and `4173`. Opening
 `web/index.html` directly as a `file://` page is not allowed by this origin
 restriction. The browser also must permit the local connection.
 Browser requests to `/status` and `/health` receive the scan status, score,
-actionable finding summaries, friendly running-app names, and matched AI
-provider names plus monitor status. The app list is informational and does not
+actionable finding summaries, friendly names of apps with visible windows, and
+matched AI provider names plus monitor status. Background service processes
+without windows are excluded. The app list is informational and does not
 affect the score. Device context, PIDs, executable paths, browser hostnames,
 warnings, and raw network evidence are omitted from browser responses. Direct
 local requests to the helper endpoints return the full report on the user's

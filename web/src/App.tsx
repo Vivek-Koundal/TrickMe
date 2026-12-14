@@ -440,8 +440,8 @@ function App() {
         >
           <div className="running-apps-header">
             <div>
-              <h2 id="running-apps-heading">Running apps</h2>
-              <p>Informational only; this list does not affect the risk score.</p>
+              <h2 id="running-apps-heading">Open apps</h2>
+              <p>Visible app windows only; background services are excluded. This does not affect the risk score.</p>
             </div>
             <span className="review-count">
               {portal.runningApps.length} {portal.runningApps.length === 1 ? "app" : "apps"}
@@ -455,7 +455,7 @@ function App() {
             <p className="running-apps-empty">
               {portal.kind === "scanning"
                 ? "Collecting the app list…"
-                : "No accessible user apps were reported in the latest scan."}
+                : "No accessible apps with visible windows were reported in the latest scan."}
             </p>
           )}
           <p className="running-apps-note">

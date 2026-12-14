@@ -14,6 +14,7 @@ from typing import Any
 
 import psutil
 
+from collectors.process_identity import display_process_name
 from core.models import Finding
 
 WDA_MONITOR = 0x01
@@ -265,6 +266,73 @@ def collect_user_process_names() -> tuple[list[str], bool]:
             ValueError,
         ):
             incomplete = True
+
+    return sorted(names.values(), key=str.casefold), incomplete
+
+
+def collect_visible_app_names() -> tuple[list[str], bool]:
+    """Return app labels for accessible visible top-level windows."""
+    if os.name != "nt":
+        return [], True
+
+    try:
+        import win32gui
+        import win32process
+    except ImportError as exc:
+        raise RuntimeError("Visible app inventory requires pywin32.") from exc
+
+    windows_dir = os.environ.get("WINDIR") or os.environ.get("SystemRoot")
+    if not windows_dir:
+        return [], True
+    normalized_windows_dir = ntpath.normcase(ntpath.normpath(windows_dir))
+    process_ids: set[int] = set()
+    incomplete = False
+
+    def collect_window(hwnd: int, _: Any) -> bool:
+        nonlocal incomplete
+        try:
+            if not win32gui.IsWindowVisible(hwnd) or not win32gui.GetWindowText(hwnd).strip():
+                return True
+            _, pid = win32process.GetWindowThreadProcessId(hwnd)
+            if pid > 0 and pid != os.getpid():
+                process_ids.add(int(pid))
+        except Exception:
+            incomplete = True
+        return True
+
+    try:
+        win32gui.EnumWindows(collect_window, None)
+    except Exception:
+        return [], True
+
+    names: dict[str, str] = {}
+    for pid in process_ids:
+        try:
+            process = psutil.Process(pid)
+            name = process.name()
+            executable = process.exe()
+        except (psutil.NoSuchProcess, psutil.ZombieProcess):
+            continue
+        except (psutil.AccessDenied, OSError):
+            incomplete = True
+            continue
+        if not name or not executable:
+            incomplete = True
+            continue
+
+        normalized_executable = ntpath.normcase(ntpath.normpath(executable))
+        try:
+            if (
+                ntpath.commonpath([normalized_windows_dir, normalized_executable])
+                == normalized_windows_dir
+            ):
+                continue
+        except ValueError:
+            incomplete = True
+            continue
+
+        app_name = display_process_name(name, process)
+        names.setdefault(app_name.casefold(), app_name)
 
     return sorted(names.values(), key=str.casefold), incomplete
 

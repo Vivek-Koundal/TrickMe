@@ -22,11 +22,18 @@ class MainProcessInventoryTests(unittest.TestCase):
                 "collect_user_process_names",
                 return_value=(["chrome.exe"], False),
             ),
+            patch.object(
+                main,
+                "collect_visible_app_names",
+                return_value=(["Google Chrome"], False),
+            ),
         ):
             report = main.run_scan()
 
         self.assertEqual(report["device_context"]["background_processes"], ["chrome.exe"])
+        self.assertEqual(report["device_context"]["running_apps"], ["Google Chrome"])
         self.assertFalse(report["background_process_inventory_incomplete"])
+        self.assertFalse(report["running_app_inventory_incomplete"])
         self.assertEqual(report["integrity_score"], 0)
         self.assertEqual(report["findings"], [])
 
