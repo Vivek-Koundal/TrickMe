@@ -45,6 +45,11 @@ type Finding = {
   recommendation?: string;
 };
 
+type AiActivity = {
+  monitorActive: boolean;
+  providers: string[];
+};
+
 type PortalState = {
   kind: "connecting" | "scanning" | "error" | "good" | "warn" | "bad";
   message: string;
@@ -127,11 +132,11 @@ function CopyCommand({ command, label }: { command: string; label: string }) {
   );
 }
 
-function FindingCard({ item }: { item: Finding }) {
+function FindingCard({ item, number }: { item: Finding; number: number }) {
   return (
     <article className="issue">
-      <span className="severity">{item.severity}</span>
-      <h3>{item.title || "Device item"}</h3>
+      <span className="severity">Severity {item.severity}</span>
+      <h3><span className="issue-number">{number}.</span> {item.title || "Device item"}</h3>
       <p>
         <b>What is wrong: </b>
         {item.detail || "Review this item with your exam support team."}
@@ -146,6 +151,10 @@ function FindingCard({ item }: { item: Finding }) {
 
 function App() {
   const [portal, setPortal] = useState<PortalState>(initialState);
+  const [aiActivity, setAiActivity] = useState<AiActivity>({
+    monitorActive: false,
+    providers: [],
+  });
 
   useEffect(() => {
     let active = true;
@@ -159,6 +168,14 @@ function App() {
         if (!isRecord(raw) || typeof raw.status !== "string") {
           throw new Error("The local helper returned an invalid report.");
         }
+
+        const activity = isRecord(raw.ai_activity) ? raw.ai_activity : {};
+        setAiActivity({
+          monitorActive: activity.monitor_active === true,
+          providers: Array.isArray(activity.providers)
+            ? activity.providers.filter((provider): provider is string => typeof provider === "string")
+            : [],
+        });
 
         if (raw.status === "scanning") {
           setPortal({
@@ -205,6 +222,7 @@ function App() {
         });
       } catch (error) {
         if (!active) return;
+        setAiActivity({ monitorActive: false, providers: [] });
         setPortal({
           kind: "error",
           message: "Local helper unavailable",
@@ -212,7 +230,7 @@ function App() {
           risk: null,
           showSetup: true,
           count: "Setup required",
-          emptyMessage: "Start the IntegrityScanner helper and allow this page to connect to your device.",
+          emptyMessage: "Start the local helper. If your browser shows a local-network access prompt, allow it.",
           findings: [],
         });
       } finally {
@@ -315,11 +333,40 @@ function App() {
             </div>
             <div id="issues">
               {portal.findings.length
-                ? portal.findings.map((item, index) => <FindingCard item={item} key={`${item.title ?? "finding"}-${index}`} />)
+                ? portal.findings.map((item, index) => (
+                    <FindingCard
+                      item={item}
+                      number={index + 1}
+                      key={`${item.title ?? "finding"}-${index}`}
+                    />
+                  ))
                 : <p className={`empty ${portal.kind === "error" ? "error" : ""}`}>{portal.emptyMessage}</p>}
             </div>
             <p className="footnote">Findings are indicators for review, not proof of misconduct. Only actionable items are listed here.</p>
           </div>
+        </section>
+
+        <section className="card ai-activity-card" aria-labelledby="ai-activity-heading" aria-live="polite">
+          <div className="ai-activity-header">
+            <div>
+              <h2 id="ai-activity-heading">AI activity in Chrome</h2>
+              <p>Informational only; this does not affect the risk score.</p>
+            </div>
+            <span className={`ai-monitor-state ${aiActivity.monitorActive ? "connected" : ""}`}>
+              {aiActivity.monitorActive ? "Monitor active" : "Monitor not connected"}
+            </span>
+          </div>
+          {aiActivity.providers.length ? (
+            <p className="ai-detected">
+              Detected: {aiActivity.providers.join(", ")}
+            </p>
+          ) : (
+            <p className="ai-empty">
+              {aiActivity.monitorActive
+                ? "No recognized AI assistants detected in open tabs."
+                : "Enable the optional Chrome extension to report recognized AI assistants."}
+            </p>
+          )}
         </section>
       </main>
     </>

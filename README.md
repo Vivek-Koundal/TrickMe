@@ -20,6 +20,35 @@ The helper listens only on `127.0.0.1:8765`. Close its console window or press
 block it under Application Control. Ask the device administrator to approve it
 or distribute a properly signed build. Do not bypass device security policy.
 
+## Background apps and optional Chrome AI-site monitor
+
+The local scanner keeps an informational inventory of accessible process names
+outside the Windows directory. These names do not affect the risk score and
+are not shown to or returned to the hosted portal. Some process names may be
+unavailable because Windows restricts access.
+
+To show recognized AI-service hostnames from open Chrome tabs:
+
+1. Start the local IntegrityScanner helper.
+2. In Chrome, open `chrome://extensions` and enable **Developer mode**.
+3. Choose **Load unpacked** and select this repository's
+   `IntegrityScanner_v4\chrome_extension` folder.
+4. Open the extension's **Details** page and choose **Extension options** to
+   add any AI-service domains not in the built-in list. Enter one hostname per
+   line; subdomains are matched automatically.
+
+The extension checks open tab URLs locally to extract hostnames. It sends only
+matching provider labels and hostnames to the helper at
+`http://127.0.0.1:8765`; it does not send tab titles, URL paths, or page
+contents. The helper keeps the latest observation in memory and expires it
+when the extension stops reporting. The local portal and Vercel page display
+matched provider names, such as Gemini, as informational activity. Browser
+responses do not include domains, page titles, URL paths, or page contents.
+Chrome's `tabs` permission allows the extension to read open tab URLs, so
+install it only if you accept that permission and trust this source. The
+built-in catalog covers common services, not every AI service; custom domains
+can be added in extension options.
+
 ### Run from source
 
 To run the scanner from source on Windows, install Git and Python 3.11 or
@@ -75,11 +104,15 @@ For local portal development, run `npm install` and `npm run dev` from `web/`.
 Use `npm run build` to create the production site in `web/dist/`.
 
 The page reads `http://127.0.0.1:8765/status`. The local helper returns
-browser-readable CORS headers only to `https://trickme-web.vercel.app`.
-Opening `web/index.html` directly as a `file://` page is not allowed by this
-origin restriction. The browser also must permit the local connection.
-The `/status` endpoint returns the raw JSON report; `/health` returns the same
-report. The portal filters the display to findings with severity 4 or higher.
+browser-readable CORS headers to `https://trickme-web.vercel.app` and the
+standard local Vite/preview origins on ports `5173` and `4173`. Opening
+`web/index.html` directly as a `file://` page is not allowed by this origin
+restriction. The browser also must permit the local connection.
+Browser requests to `/status` and `/health` receive only the scan status,
+score, actionable finding summaries, and matched AI provider names plus monitor
+status. Device context, process inventory, browser hostnames, warnings, and raw
+evidence are omitted from browser responses. Direct local requests to the
+helper endpoints return the full report on the user's device.
 
 ## Build the executable
 
@@ -118,6 +151,11 @@ indicators, not a guarantee that a device is safe or compliant.
 The scanner does not capture keystrokes, clipboard contents, or webcam footage.
 The local report can include device model and display context, browser extension
 names, process paths, and socket metadata. Treat it as sensitive device data.
+If the optional Chrome extension is installed, the report also contains the
+matching AI-service hostnames currently open in Chrome. The hosted portal
+receives a sanitized summary and provider names only; process names, hostnames,
+and raw evidence are kept out of its browser response. This is a browser-to-
+localhost request; the helper does not upload the report to Vercel's server.
 
 The helper binds to loopback and does not itself upload reports. The CORS
 allowlist restricts browser pages to the configured Vercel origin, but it does
@@ -139,6 +177,7 @@ to apply to them.
 - `main.py` — collectors, CLI scan, JSON output, and report scoring.
 - `agent_server.py` — periodic scanner and localhost HTTP endpoint.
 - `collectors/` and `core/` — read-only device and application checks.
+- `chrome_extension/` — optional Chrome extension for local AI-service hostname reporting.
 - `web/src/App.tsx` — exam readiness portal and local report polling.
 - `web/src/components/ui/ascii-aquarium.tsx` — animated aquarium canvas.
 - `web/src/styles.css` — portal and aquarium styling.

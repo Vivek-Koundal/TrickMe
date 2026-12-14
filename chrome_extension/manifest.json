@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "IntegrityScanner AI Tab Monitor",
+  "version": "1.0.0",
+  "description": "Locally reports configured AI-service hostnames from open Chrome tabs to IntegrityScanner.",
+  "permissions": ["tabs", "storage", "alarms"],
+  "host_permissions": ["http://127.0.0.1:8765/*"],
+  "background": {
+    "service_worker": "service_worker.js",
+    "type": "module"
+  },
+  "options_page": "options.html"
+}

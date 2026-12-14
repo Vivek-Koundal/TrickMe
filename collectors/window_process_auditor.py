@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import ntpath
 from ctypes import wintypes
 import os
 import queue
@@ -219,6 +220,53 @@ def audit_process_modules() -> list[Finding]:
         except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess, OSError):
             continue
     return findings
+
+
+def collect_user_process_names() -> tuple[list[str], bool]:
+    """Return unique names for accessible processes outside the Windows directory."""
+    if os.name != "nt":
+        return [], True
+
+    windows_dir = os.environ.get("WINDIR") or os.environ.get("SystemRoot")
+    if not windows_dir:
+        return [], True
+
+    normalized_windows_dir = ntpath.normcase(ntpath.normpath(windows_dir))
+    names: dict[str, str] = {}
+    incomplete = False
+
+    for process in psutil.process_iter(["pid", "name", "exe"]):
+        try:
+            info = process.info
+            name = info.get("name")
+            executable = info.get("exe")
+            if not name or int(info.get("pid", -1)) == os.getpid():
+                continue
+            if not executable:
+                incomplete = True
+                continue
+
+            normalized_executable = ntpath.normcase(ntpath.normpath(executable))
+            try:
+                if ntpath.commonpath(
+                    [normalized_windows_dir, normalized_executable]
+                ) == normalized_windows_dir:
+                    continue
+            except ValueError:
+                incomplete = True
+                continue
+
+            names.setdefault(name.casefold(), name)
+        except (
+            psutil.NoSuchProcess,
+            psutil.AccessDenied,
+            psutil.ZombieProcess,
+            OSError,
+            ValueError,
+        ):
+            incomplete = True
+
+    return sorted(names.values(), key=str.casefold), incomplete
 
 
 class WindowEventWatcher:

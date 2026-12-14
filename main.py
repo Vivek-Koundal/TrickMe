@@ -24,6 +24,7 @@ from core.environment_gate import collect_environment  # noqa: E402
 from collectors.window_process_auditor import (  # noqa: E402
     audit_process_modules,
     audit_windows,
+    collect_user_process_names,
 )
 
 
@@ -77,15 +78,24 @@ def run_scan() -> dict[str, Any]:
     raw_findings.extend(mic_findings)
     warnings.extend(mic_warnings)
 
+    process_names, process_inventory_incomplete = collect_user_process_names()
+    if process_inventory_incomplete:
+        warnings.append(
+            "The process-name inventory is incomplete; some process paths were unavailable."
+        )
+
     findings = [_to_dict(f) for f in raw_findings]
     findings.sort(key=lambda f: int(f.get("severity", 0)), reverse=True)
     actionable = [f for f in findings if int(f.get("severity", 0)) >= 4]
     score = min(100, sum(int(f.get("severity", 0)) for f in actionable))
+    device_context = dict(environment.facts)
+    device_context["background_processes"] = process_names
 
     return {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "integrity_score": score,
-        "device_context": environment.facts,
+        "device_context": device_context,
+        "background_process_inventory_incomplete": process_inventory_incomplete,
         "warnings": warnings,
         "findings": findings,
     }
@@ -146,6 +156,17 @@ def print_clean_report(payload: dict[str, Any]) -> None:
         print(
             f"\n[3] BACKGROUND NOTES ({len(informational)} low-severity items hidden; use --json to view)"
         )
+
+    process_names = snapshot.get("background_processes", [])
+    print("\n[4] NON-WINDOWS PROCESS INVENTORY (informational; no score impact)")
+    if process_names:
+        print(f"  • Accessible process names: {len(process_names)}")
+        for name in process_names:
+            print(f"    - {name}")
+    else:
+        print("  No accessible non-Windows process names were reported.")
+    if payload.get("background_process_inventory_incomplete"):
+        print("  • Inventory may be incomplete because some process paths were unavailable.")
 
     print("\n" + "=" * 62 + "\n")
 

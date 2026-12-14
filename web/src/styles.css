@@ -333,23 +333,28 @@
       transform: translateY(-2px);
     }
     .issue h3 {
-      margin: 0 38px 12px 0;
+      margin: 0 104px 12px 0;
       font-size: .92rem;
       line-height: 1.35;
+    }
+    .issue-number {
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
     }
     .severity {
       position: absolute;
       top: 14px;
       right: 14px;
-      min-width: 28px;
-      height: 28px;
-      display: grid;
-      place-items: center;
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 8px;
       border-radius: 8px;
       background: rgba(245, 184, 75, 0.12);
       color: var(--warn);
       font-size: .72rem;
       font-weight: 800;
+      white-space: nowrap;
     }
     .issue p {
       margin: 8px 0 0;
@@ -374,6 +379,46 @@
       font-size: .78rem;
       line-height: 1.55;
     }
+    .ai-activity-card {
+      margin-top: 16px;
+      padding: 22px 26px;
+    }
+    .ai-activity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ai-activity-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .ai-activity-header p,
+    .ai-empty {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+    .ai-monitor-state {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border: 1px solid rgba(245, 184, 75, 0.24);
+      border-radius: 999px;
+      color: var(--warn);
+      font-size: .72rem;
+      white-space: nowrap;
+    }
+    .ai-monitor-state.connected {
+      border-color: rgba(70, 211, 154, 0.24);
+      color: var(--good);
+    }
+    .ai-detected {
+      margin: 14px 0 0;
+      color: var(--cyan);
+      font-size: .95rem;
+      font-weight: 750;
+    }
     @media (max-width: 760px) {
       main { width: min(100% - 28px, 1120px); padding-top: 28px; }
       .topbar { margin-bottom: 20px; }
@@ -383,6 +428,7 @@
       .scan-summary { grid-template-columns: 1fr; min-height: 0; }
       .score-ring { width: 112px; height: 112px; }
       .score-inner { width: 98px; height: 98px; }
+      .ai-activity-header { align-items: flex-start; }
     }
     @media (max-width: 480px) {
       .setup-card, .scan-summary, .review-area { padding: 18px; }
