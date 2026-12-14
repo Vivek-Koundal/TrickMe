@@ -22,10 +22,25 @@ or distribute a properly signed build. Do not bypass device security policy.
 
 ### Run from source
 
-Python 3.11 or newer is required to run from source:
+To run the scanner from source on Windows, install Git and Python 3.11 or
+newer, then open PowerShell and run these steps:
+
+#### Step 1: Clone the repository
+
+```powershell
+git clone https://github.com/Vivek-Koundal/TrickMe.git
+cd TrickMe\IntegrityScanner_v4
+```
+
+#### Step 2: Install the dependencies
 
 ```powershell
 py -3.11 -m pip install -r requirements.txt
+```
+
+#### Step 3: Run the main program
+
+```powershell
 py -3.11 main.py --cli-scan
 ```
 
