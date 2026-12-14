@@ -102,6 +102,7 @@ def _portal_report(
         }
 
     findings: list[dict[str, Any]] = []
+    seen_network_processes: set[str] = set()
     raw_findings = report.get("findings", [])
     if isinstance(raw_findings, list):
         for finding in raw_findings:
@@ -115,13 +116,37 @@ def _portal_report(
                 continue
             safe_finding: dict[str, Any] = {"severity": severity}
             title = finding.get("title")
-            if isinstance(title, str):
-                safe_finding["title"] = title
+            safe_title = title
             detail = finding.get("detail")
             if finding.get("category") == "network":
                 detail = PORTAL_NETWORK_DETAILS.get(
-                    title, "A network-related item needs review."
+                    title if isinstance(title, str) else "",
+                    "A network-related item needs review.",
                 )
+                if title == "Non-browser process has an active network socket":
+                    evidence = finding.get("evidence")
+                    process_name = (
+                        evidence.get("process_name")
+                        if isinstance(evidence, dict)
+                        else None
+                    )
+                    if (
+                        isinstance(process_name, str)
+                        and process_name.strip()
+                        and len(process_name) <= 80
+                        and not any(ord(char) < 32 for char in process_name)
+                        and "/" not in process_name
+                        and "\\" not in process_name
+                    ):
+                        process_name = process_name.strip()
+                        process_key = process_name.casefold()
+                        if process_key in seen_network_processes:
+                            continue
+                        seen_network_processes.add(process_key)
+                        safe_title = f"Active network connection: {process_name}"
+                        detail = "This app is using an active network connection."
+            if isinstance(safe_title, str):
+                safe_finding["title"] = safe_title
             if isinstance(detail, str):
                 safe_finding["detail"] = detail
             recommendation = finding.get("recommendation")

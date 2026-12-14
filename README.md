@@ -23,8 +23,8 @@ or distribute a properly signed build. Do not bypass device security policy.
 ## Background apps and optional Chrome AI-site monitor
 
 The local scanner keeps an informational inventory of accessible process names
-outside the Windows directory. These names do not affect the risk score and
-are not shown to or returned to the hosted portal. Some process names may be
+outside the Windows directory. This inventory does not affect the risk score
+and is not included in hosted portal responses. Some process names may be
 unavailable because Windows restricts access.
 
 To show recognized AI-service hostnames from open Chrome tabs:
@@ -44,6 +44,9 @@ contents. The helper keeps the latest observation in memory and expires it
 when the extension stops reporting. The local portal and Vercel page display
 matched provider names, such as Gemini, as informational activity. Browser
 responses do not include domains, page titles, URL paths, or page contents.
+To keep network findings actionable, they may include the process executable
+name (for example, `node.exe`), but not its PID, executable path, IP addresses,
+or ports.
 Chrome's `tabs` permission allows the extension to read open tab URLs, so
 install it only if you accept that permission and trust this source. The
 built-in catalog covers common services, not every AI service; custom domains

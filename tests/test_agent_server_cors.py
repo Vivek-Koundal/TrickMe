@@ -47,6 +47,17 @@ class AgentCorsTests(unittest.TestCase):
                             "local": "127.0.0.1:5173",
                         },
                     },
+                    {
+                        "category": "network",
+                        "severity": 4,
+                        "title": "Non-browser process has an active network socket",
+                        "detail": "node.exe is established (::1:5173 -> ::1:54155).",
+                        "recommendation": "Close this app if you do not recognize it.",
+                        "evidence": {
+                            "process_name": "node.exe",
+                            "local": "::1:5173",
+                        },
+                    },
                     {"severity": 2, "title": "Low priority note"},
                 ],
             }
@@ -108,8 +119,8 @@ class AgentCorsTests(unittest.TestCase):
                     },
                     {
                         "severity": 5,
-                        "title": "Non-browser process has an active network socket",
-                        "detail": "A non-browser app is using an active network connection.",
+                        "title": "Active network connection: node.exe",
+                        "detail": "This app is using an active network connection.",
                         "recommendation": "Close this app if you do not recognize it.",
                     },
                 ],
@@ -121,7 +132,15 @@ class AgentCorsTests(unittest.TestCase):
         )
         self.assertNotIn("gemini.google.com", json.dumps(report))
         self.assertNotIn("127.0.0.1:5173", json.dumps(report))
-        self.assertNotIn("node.exe", json.dumps(report))
+        self.assertNotIn("::1:5173", json.dumps(report))
+        self.assertNotIn("54155", json.dumps(report))
+        self.assertEqual(
+            sum(
+                finding["title"].startswith("Active network connection:")
+                for finding in report["findings"]
+            ),
+            1,
+        )
 
     def test_local_status_keeps_full_report_and_browser_observations(self) -> None:
         with urlopen(self.url) as response:
