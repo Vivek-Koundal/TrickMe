@@ -38,6 +38,48 @@ OS_AND_DEV_ALLOWLIST = {
 }
 
 SCRIPT_RUNTIMES = {"python.exe", "pythonw.exe", "node.exe", "pwsh.exe", "powershell.exe"}
+PROCESS_APP_NAMES = {
+    "code.exe": "Visual Studio Code",
+    "code - insiders.exe": "Visual Studio Code Insiders",
+    "whatsapp.exe": "WhatsApp",
+    "whatsapp.root.exe": "WhatsApp",
+    "discord.exe": "Discord",
+    "slack.exe": "Slack",
+    "teams.exe": "Microsoft Teams",
+    "ms-teams.exe": "Microsoft Teams",
+    "zoom.exe": "Zoom",
+    "telegram.exe": "Telegram",
+}
+SCRIPT_RUNTIME_NAMES = {
+    "node.exe": "Node.js",
+    "python.exe": "Python",
+    "pythonw.exe": "Python",
+    "pwsh.exe": "PowerShell",
+    "powershell.exe": "PowerShell",
+}
+
+
+def _display_app_name(process: psutil.Process, process_name: str) -> str:
+    """Resolve common app executables and runtimes launched by known apps."""
+    app_name = PROCESS_APP_NAMES.get(process_name)
+    if app_name:
+        return app_name
+
+    parent = process
+    for _ in range(4):
+        try:
+            parent = parent.parent()
+            if parent is None:
+                break
+            parent_name = (parent.name() or "").lower()
+        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+            break
+        app_name = PROCESS_APP_NAMES.get(parent_name)
+        if app_name:
+            runtime = SCRIPT_RUNTIME_NAMES.get(process_name, process_name)
+            return f"{app_name} ({runtime})"
+
+    return process_name or "Unknown app"
 
 
 def audit_sockets() -> list[Finding]:
@@ -124,6 +166,7 @@ def audit_sockets() -> list[Finding]:
                 recommendation="Close this app if you do not recognize it or it is not needed during the exam.",
                 evidence={
                     "process_name": name,
+                    "app_name": _display_app_name(process, name),
                     "executable": exe,
                     "local": local_ep,
                     "remote": remote_ep,

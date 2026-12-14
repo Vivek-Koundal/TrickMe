@@ -44,6 +44,7 @@ class AgentCorsTests(unittest.TestCase):
                         "recommendation": "Close this app if you do not recognize it.",
                         "evidence": {
                             "process_name": "node.exe",
+                            "app_name": "Visual Studio Code (Node.js)",
                             "local": "127.0.0.1:5173",
                         },
                     },
@@ -55,6 +56,7 @@ class AgentCorsTests(unittest.TestCase):
                         "recommendation": "Close this app if you do not recognize it.",
                         "evidence": {
                             "process_name": "node.exe",
+                            "app_name": "Visual Studio Code (Node.js)",
                             "local": "::1:5173",
                         },
                     },
@@ -119,7 +121,7 @@ class AgentCorsTests(unittest.TestCase):
                     },
                     {
                         "severity": 5,
-                        "title": "Active network connection: node.exe",
+                        "title": "Active network connection: Visual Studio Code (Node.js)",
                         "detail": "This app is using an active network connection.",
                         "recommendation": "Close this app if you do not recognize it.",
                     },

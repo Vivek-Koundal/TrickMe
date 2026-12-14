@@ -45,8 +45,9 @@ when the extension stops reporting. The local portal and Vercel page display
 matched provider names, such as Gemini, as informational activity. Browser
 responses do not include domains, page titles, URL paths, or page contents.
 To keep network findings actionable, they may include the process executable
-name (for example, `node.exe`), but not its PID, executable path, IP addresses,
-or ports.
+or a recognized app name (for example, Visual Studio Code for a Node.js process
+launched by VS Code), but not its PID, executable path, IP addresses, or ports.
+Unrecognized processes retain their executable name.
 Chrome's `tabs` permission allows the extension to read open tab URLs, so
 install it only if you accept that permission and trust this source. The
 built-in catalog covers common services, not every AI service; custom domains

@@ -130,10 +130,24 @@ def _portal_report(
                         if isinstance(evidence, dict)
                         else None
                     )
+                    app_name = (
+                        evidence.get("app_name")
+                        if isinstance(evidence, dict)
+                        else None
+                    )
+                    if (
+                        isinstance(app_name, str)
+                        and app_name.strip()
+                        and len(app_name) <= 100
+                        and not any(ord(char) < 32 for char in app_name)
+                        and "/" not in app_name
+                        and "\\" not in app_name
+                    ):
+                        process_name = app_name.strip()
                     if (
                         isinstance(process_name, str)
                         and process_name.strip()
-                        and len(process_name) <= 80
+                        and len(process_name) <= 100
                         and not any(ord(char) < 32 for char in process_name)
                         and "/" not in process_name
                         and "\\" not in process_name
