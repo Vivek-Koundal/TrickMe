@@ -36,7 +36,7 @@ To show recognized AI-service hostnames from open Chrome tabs:
 1. Start the local IntegrityScanner helper.
 2. In Chrome, open `chrome://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked** and select this repository's
-   `IntegrityScanner_v4\chrome_extension` folder.
+   `chrome_extension` folder.
 4. Open the extension's **Details** page and choose **Extension options** to
    add any AI-service domains not in the built-in list. Enter one hostname per
    line; subdomains are matched automatically.
@@ -77,7 +77,7 @@ newer, then open PowerShell and run these steps:
 
 ```powershell
 git clone https://github.com/Vivek-Koundal/TrickMe.git
-cd TrickMe\IntegrityScanner_v4
+cd TrickMe
 ```
 
 #### Step 2: Install the dependencies

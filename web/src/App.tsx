@@ -13,7 +13,7 @@ const COMMANDS = [
   },
   {
     title: "Step 2 · Enter the project folder",
-    command: "cd TrickMe\\IntegrityScanner_v4",
+    command: "cd TrickMe",
     label: "enter project folder command",
   },
   {
@@ -49,7 +49,7 @@ const CHROME_EXTENSION_STEPS = [
   },
   {
     title: "Step 3 · Load the extension folder",
-    description: <>Choose <b>Load unpacked</b>, select this repository&apos;s <code>IntegrityScanner_v4\chrome_extension</code> folder, then confirm with <b>Select Folder</b>.</>,
+    description: <>Choose <b>Load unpacked</b>, select this repository&apos;s <code>chrome_extension</code> folder, then confirm with <b>Select Folder</b>.</>,
   },
   {
     title: "Step 4 · Review permissions",
