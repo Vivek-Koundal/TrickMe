@@ -18,24 +18,34 @@ const COMMANDS = [
   },
   {
     title: "Step 3 · Install dependencies",
-    command: "python -m pip install -r requirements.txt",
+    command: "-m pip install -r requirements.txt",
     label: "install dependencies command",
+    usesPython: true,
   },
   {
     title: "Step 4 · Start the local helper",
-    command: "python agent_server.py",
+    command: "agent_server.py",
     label: "start local helper command",
+    usesPython: true,
   },
   {
     title: "Optional · One-time CLI scan",
-    command: "python main.py --cli-scan",
+    command: "main.py --cli-scan",
     label: "one-time CLI scan command",
+    usesPython: true,
   },
   {
     title: "Optional · JSON report",
-    command: "python main.py --json",
+    command: "main.py --json",
     label: "JSON scan command",
+    usesPython: true,
   },
+];
+
+const PYTHON_COMMAND_CHECKS = [
+  { command: "python --version", label: "check the python command" },
+  { command: "py -3 --version", label: "check the py launcher" },
+  { command: "pip --version", label: "check which Python pip uses" },
 ];
 
 const CHROME_EXTENSION_STEPS = [
@@ -189,6 +199,7 @@ function FindingCard({ item, number }: { item: Finding; number: number }) {
 
 function App() {
   const [portal, setPortal] = useState<PortalState>(initialState);
+  const [pythonCommand, setPythonCommand] = useState<"python" | "py -3">("python");
   const [aiActivity, setAiActivity] = useState<AiActivity>({
     monitorActive: false,
     providers: [],
@@ -343,16 +354,64 @@ function App() {
               <p>Install Git and Python 3.11 or newer, open PowerShell, then copy each command.</p>
             </div>
           </div>
-          <div className="steps">
-            {COMMANDS.map(({ title, command, label }) => (
-              <div className="setup-step" key={title}>
-                <h3>{title}</h3>
-                <div className="command-row">
+          <div className="python-help">
+            <h3>Check which Python command works on your PC</h3>
+            <p>
+              Run these checks in PowerShell. Use a command that reports Python 3.11 or newer.
+              If <code>python</code> says it was not found or opens the Microsoft Store, try{" "}
+              <code>py -3</code>.
+            </p>
+            <div className="python-checks">
+              {PYTHON_COMMAND_CHECKS.map(({ command, label }) => (
+                <div className="command-row" key={command}>
                   <code>{command}</code>
                   <CopyCommand command={command} label={label} />
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+            <p>
+              Select the working command below; all setup commands will use it consistently.
+              If neither check works, install Python 3.11 or newer and reopen PowerShell. A
+              standalone <code>pip --version</code> shows which Python pip belongs to, but
+              you still need a working Python command to run the scanner.
+            </p>
+            <fieldset className="python-command-choice">
+              <legend>Use this Python command</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="python-command"
+                  value="python"
+                  checked={pythonCommand === "python"}
+                  onChange={() => setPythonCommand("python")}
+                />
+                <code>python</code>
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="python-command"
+                  value="py -3"
+                  checked={pythonCommand === "py -3"}
+                  onChange={() => setPythonCommand("py -3")}
+                />
+                <code>py -3</code>
+              </label>
+            </fieldset>
+          </div>
+          <div className="steps">
+            {COMMANDS.map(({ title, command, label, usesPython = false }) => {
+              const fullCommand = usesPython ? `${pythonCommand} ${command}` : command;
+              return (
+                <div className="setup-step" key={title}>
+                  <h3>{title}</h3>
+                  <div className="command-row">
+                    <code>{fullCommand}</code>
+                    <CopyCommand command={fullCommand} label={label} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 

@@ -242,6 +242,61 @@
       color: var(--muted);
       font-size: .9rem;
     }
+    .python-help {
+      margin-bottom: 18px;
+      padding: 16px;
+      border: 1px solid rgba(114, 183, 216, 0.22);
+      border-radius: 14px;
+      background: rgba(13, 22, 38, 0.38);
+    }
+    .python-help h3 {
+      margin: 0 0 8px;
+      color: #dbe8fb;
+      font-size: .88rem;
+    }
+    .python-help p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.55;
+    }
+    .python-help p code,
+    .python-command-choice code {
+      color: var(--cyan);
+      font: .78rem Consolas, "Courier New", monospace;
+    }
+    .python-checks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .python-command-choice {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 14px 0 0;
+      padding: 0;
+      border: 0;
+    }
+    .python-command-choice legend {
+      margin-bottom: 8px;
+      color: var(--text);
+      font-size: .8rem;
+      font-weight: 750;
+    }
+    .python-command-choice label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+      font-size: .82rem;
+      cursor: pointer;
+    }
+    .python-command-choice input {
+      margin: 0;
+      accent-color: var(--cyan);
+    }
     .steps {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -545,7 +600,7 @@
       .topbar { margin-bottom: 20px; }
       .live-pill { display: none; }
       h1 { font-size: clamp(2.45rem, 14vw, 4rem); }
-      .steps, .extension-steps, .permissions-panel ul, #issues { grid-template-columns: 1fr; }
+      .steps, .python-checks, .extension-steps, .permissions-panel ul, #issues { grid-template-columns: 1fr; }
       .scan-summary { grid-template-columns: 1fr; min-height: 0; }
       .score-ring { width: 112px; height: 112px; }
       .score-inner { width: 98px; height: 98px; }
