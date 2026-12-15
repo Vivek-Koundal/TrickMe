@@ -18,22 +18,22 @@ const COMMANDS = [
   },
   {
     title: "Step 3 · Install dependencies",
-    command: "py -3.11 -m pip install -r requirements.txt",
+    command: "python -m pip install -r requirements.txt",
     label: "install dependencies command",
   },
   {
     title: "Step 4 · Start the local helper",
-    command: "py -3.11 agent_server.py",
+    command: "python agent_server.py",
     label: "start local helper command",
   },
   {
     title: "Optional · One-time CLI scan",
-    command: "py -3.11 main.py --cli-scan",
+    command: "python main.py --cli-scan",
     label: "one-time CLI scan command",
   },
   {
     title: "Optional · JSON report",
-    command: "py -3.11 main.py --json",
+    command: "python main.py --json",
     label: "JSON scan command",
   },
 ];

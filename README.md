@@ -83,25 +83,25 @@ cd TrickMe
 #### Step 2: Install the dependencies
 
 ```powershell
-py -3.11 -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 #### Step 3: Run the main program
 
 ```powershell
-py -3.11 main.py --cli-scan
+python main.py --cli-scan
 ```
 
 For machine-readable output:
 
 ```powershell
-py -3.11 main.py --json
+python main.py --json
 ```
 
 To start the continuous local helper instead:
 
 ```powershell
-py -3.11 agent_server.py
+python agent_server.py
 ```
 
 The source helper and prebuilt executable provide the same local status service.
@@ -142,7 +142,7 @@ On a Windows build machine with Python 3.11 or newer, install the project
 requirements and run:
 
 ```powershell
-py -3.11 -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 .\build_exe.bat
 ```
 

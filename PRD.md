@@ -131,12 +131,12 @@ Primary users:
 
 ## 8. Acceptance criteria
 
-1. Running `py -3.11 main.py --cli-scan` completes a single scan and prints a
+1. Running `python main.py --cli-scan` completes a single scan and prints a
    human-readable summary.
-2. Running `py -3.11 main.py --json` emits valid JSON containing
+2. Running `python main.py --json` emits valid JSON containing
    `started_at`, `integrity_score`, `device_context`, `warnings`, and
    `findings`.
-3. Starting `py -3.11 agent_server.py` makes the latest report available at
+3. Starting `python agent_server.py` makes the latest report available at
    `http://127.0.0.1:8765/status`; `/health` returns the same report.
 4. The portal polls every three seconds, displays findings with severity 4 or
    higher, and communicates initial scan and helper-error states.

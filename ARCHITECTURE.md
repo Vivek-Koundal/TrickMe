@@ -9,10 +9,10 @@ that a process is malicious. Review evidence before acting.
 To run from source, use Python 3.11 or newer:
 
 ```powershell
-py -3.11 -m pip install -r requirements.txt
-py -3.11 main.py --cli-scan
-py -3.11 main.py --json
-py -3.11 agent_server.py
+python -m pip install -r requirements.txt
+python main.py --cli-scan
+python main.py --json
+python agent_server.py
 ```
 
 The local agent refreshes the report every three seconds and serves it at
